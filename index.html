@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Nota · Día del Niño</title>
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f0f3f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+        .card-preview-wrapper {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.2);
+            padding: 1.8rem 2rem 2.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1e2b3a;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.3rem;
+        }
+        .sub {
+            color: #4a5b6e;
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+            border-left: 4px solid #b6c9d9;
+            padding-left: 14px;
+        }
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 16px;
+            background: #f8faff;
+            padding: 0.9rem 1.5rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            border: 1px solid #dde5ed;
+        }
+        .form-group label {
+            font-weight: 500;
+            color: #1f3a4e;
+            font-size: 1rem;
+        }
+        .form-group input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border: 1px solid #ccd7e3;
+            border-radius: 40px;
+            font-size: 1rem;
+            background: white;
+            outline: none;
+            transition: 0.15s;
+        }
+        .form-group input:focus {
+            border-color: #2b6f9c;
+            box-shadow: 0 0 0 3px rgba(43, 111, 156, 0.15);
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin: 10px 0 6px;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #bacddc;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #1d3347;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .btn-primary {
+            background: #1e3f5a;
+            border: 1px solid #1e3f5a;
+            color: white;
+            box-shadow: 0 6px 12px -6px rgba(22, 62, 97, 0.3);
+        }
+        .btn-primary:hover {
+            background: #143141;
+            border-color: #143141;
+        }
+        .btn-secondary {
+            background: #eef4fa;
+            border-color: #c8d7e6;
+        }
+        .btn-secondary:hover {
+            background: #e1eaf3;
+        }
+        .btn:active { transform: scale(0.97); }
+
+        /* --- ESTILOS DE LA NOTA (para PDF y preview) --- */
+        #carta-container {
+            background: white;
+            padding: 2.2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin: 0.5rem 0 0.2rem;
+            line-height: 1.6;
+            color: #1a2632;
+            font-size: 1rem;
+        }
+        .carta-pdf {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        .carta-pdf .fecha {
+            text-align: right;
+            font-weight: 400;
+            margin-bottom: 1.8rem;
+            color: #2e465e;
+        }
+        .carta-pdf .saludo-nombre {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            color: #0d2a40;
+        }
+        .carta-pdf .cuerpo {
+            margin-bottom: 1.4rem;
+        }
+        .carta-pdf .cuerpo p {
+            margin-bottom: 0.9rem;
+        }
+        .carta-pdf .lista-donaciones {
+            background: #f3f9ff;
+            padding: 0.8rem 1.6rem;
+            border-radius: 20px;
+            margin: 0.8rem 0 1.2rem;
+            border-left: 5px solid #3f7b9c;
+        }
+        .carta-pdf .lista-donaciones ul {
+            padding-left: 1.2rem;
+            margin: 0.3rem 0;
+        }
+        .carta-pdf .lista-donaciones li {
+            margin-bottom: 0.2rem;
+        }
+        .carta-pdf .cierre {
+            margin-top: 2rem;
+            font-style: normal;
+        }
+        .carta-pdf .firma {
+            margin-top: 2.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .carta-pdf .firma .logo-firma {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .carta-pdf .firma .logo-firma img {
+            max-height: 70px;
+            width: auto;
+            border-radius: 8px;
+            background: white;
+            padding: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .carta-pdf .firma .texto-firma {
+            font-weight: 500;
+            color: #1d3e57;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+        .carta-pdf .firma .texto-firma span {
+            display: block;
+            font-weight: 400;
+            color: #375a74;
+        }
+        .carta-pdf .firma .linea-firma {
+            width: 100%;
+            border-top: 1px dashed #bacee0;
+            margin: 8px 0 4px;
+        }
+        .info-small {
+            font-size: 0.8rem;
+            color: #62748b;
+            text-align: center;
+            margin-top: 0.7rem;
+        }
+        .pdf-note {
+            background: #e7f0f9;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.85rem;
+            color: #1b4c6b;
+        }
+        @media (max-width: 600px) {
+            .card-preview-wrapper { padding: 1.2rem; }
+            #carta-container { padding: 1.6rem; }
+            .form-group { border-radius: 28px; padding: 0.9rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-preview-wrapper">
+        <h1>📄 Nota N° · Día del Niño</h1>
+        <div class="sub">Completá el nombre y generá el PDF con el logo</div>
+
+        <div class="form-group">
+            <label for="destinatario">Para:</label>
+            <input type="text" id="destinatario" placeholder="Ej. Sra. Lucía Gómez, Comercio El Sol" value="Sra. María Fernández">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="generarPdfBtn">⬇️ Descargar PDF</button>
+            <button class="btn btn-secondary" id="previewBtn">👁️ Actualizar vista</button>
+        </div>
+
+        <!-- PREVIEW DE LA NOTA -->
+        <div id="carta-container">
+            <div id="carta-preview" class="carta-pdf">
+                <!-- se inyecta con JS -->
+            </div>
+        </div>
+        <div class="info-small">
+            <span class="pdf-note">📄 El PDF conserva el logo y el formato</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- ELEMENTOS ----
+            const inputNombre = document.getElementById('destinatario');
+            const previewDiv = document.getElementById('carta-preview');
+            const generarBtn = document.getElementById('generarPdfBtn');
+            const actualizarBtn = document.getElementById('previewBtn');
+
+            // ---- LOGO ----
+            const LOGO_URL = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz4JMs-Xn_AYe_xKX9bI7-9Pp71hCxu2NeXIvCb7eWjxLBtRiP9_r7FUU&s=10';
+
+            // ---- FUNCIÓN para obtener la fecha actual formateada ----
+            function obtenerFechaActual() {
+                const hoy = new Date();
+                const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+                const dia = hoy.getDate();
+                const mes = meses[hoy.getMonth()];
+                const año = hoy.getFullYear();
+                return `${dia} de ${mes} de ${año}`;
+            }
+
+            // ---- FUNCIÓN para construir el HTML de la nota ----
+            function construirCarta(nombreDestino) {
+                const nombreLimpio = nombreDestino ? nombreDestino.trim() : '';
+                const destinatario = nombreLimpio || '[Nombre del destinatario]';
+                
+                // Obtener fecha actual en cada renderizado
+                const fechaStr = obtenerFechaActual();
+
+                return `
+                    <div class="carta-pdf" style="font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: white; padding: 4px 0;">
+                        <div class="fecha" style="text-align: right; color: #1f3f58; margin-bottom: 0.8rem; font-weight: 400;">
+                            Villa Iglesia, San Juan, ${fechaStr}
+                        </div>
+
+                        <div style="margin-bottom: 1.2rem;">
+                            <div style="font-weight: 600; font-size: 1.1rem; color: #0d2a40; margin-bottom: 0.5rem;">
+                                Al Sr/a: <span style="font-weight: 700; color: #003153;">${destinatario}</span>
+                            </div>
+                            <p style="margin: 0.6rem 0;">Por medio de la presente, nos dirigimos a usted con el agrado de saludarlo y, a la vez, acercarle una propuesta que busca llevar alegría a los más chicos de nuestra comunidad.</p>
+                            <p style="margin: 0.6rem 0;">Los integrantes de la <strong>Agrupación Curita Brochero</strong> nos encontramos organizando el festejo del Día del Niño, el cual se llevará a cabo el próximo <strong>domingo 9 de agosto</strong> en la <strong>Plaza del Barrio Real</strong>. Nuestro principal objetivo es agasajar a los niños de la zona con una jornada llena de juegos, sonrisas y un rico compartir.</p>
+                            <p style="margin: 0.6rem 0;">Sabemos que para lograrlo el esfuerzo comunitario es clave, y es por eso que contamos con tu apoyo. En esta oportunidad, estamos solicitando la donación de:</p>
+                        </div>
+
+                        <div class="lista-donaciones" style="background: #f3f9ff; padding: 0.6rem 1.6rem; border-radius: 20px; margin: 0.8rem 0 1.2rem; border-left: 5px solid #3f7b9c;">
+                            <ul style="padding-left: 1.2rem; margin: 0.3rem 0;">
+                                <li><strong>Golosinas y masitas</strong> (galletitas).</li>
+                                <li><strong>Juguetes</strong> (nuevos o en buen estado).</li>
+                                <li><strong>Elementos para la preparación del chocolate</strong> (leche, cacao, azúcar).</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin: 1rem 0 0.4rem;">
+                            <p style="margin: 0.4rem 0;">Queremos destacar que cualquier colaboración, por más mínima que sea, es totalmente válida y bienvenida, ya que todo suma para hacer de este día un momento inolvidable para los pequeños.</p>
+                            <p style="margin: 0.8rem 0 0.2rem;">Desde ya, agradecemos profundamente su tiempo, su generosidad y su constante apoyo a las iniciativas que benefician a nuestro barrio.</p>
+                        </div>
+
+                        <div style="margin-top: 1.8rem;">
+                            <p style="font-weight: 400; margin-bottom: 0.2rem;">Lo saludamos atentamente,</p>
+                        </div>
+
+                        <!-- FIRMA + LOGO -->
+                        <div class="firma" style="margin-top: 1.8rem; display: flex; flex-direction: column; align-items: flex-start;">
+                            <div class="logo-firma" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px;">
+                                <img src="${LOGO_URL}" alt="Logo Curita Brochero" style="max-height: 75px; width: auto; border-radius: 10px; background: white; padding: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+                                <div class="texto-firma" style="font-weight: 500; color: #1d3e57; line-height: 1.4; font-size: 0.95rem;">
+                                    Agrupación Curita Brochero
+                                    <span style="display: block; font-weight: 400; color: #375a74; font-size: 0.85rem;">Organización Festejo Día del Niño · Barrio Real, Villa Iglesia</span>
+                                </div>
+                            </div>
+                            <div class="linea-firma" style="width: 100%; border-top: 1px dashed #bacee0; margin: 12px 0 4px;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ---- ACTUALIZAR PREVIEW ----
+            function actualizarPreview() {
+                const nombre = inputNombre.value || 'Sra. María Fernández';
+                previewDiv.innerHTML = construirCarta(nombre);
+            }
+
+            // ---- GENERAR PDF ----
+            function generarPDF() {
+                const nombre = inputNombre.value || 'Sra. María Fernández';
+                // Actualizar preview con la fecha actual antes de exportar
+                previewDiv.innerHTML = construirCarta(nombre);
+
+                const elemento = document.getElementById('carta-preview');
+
+                const opt = {
+                    margin:        [0.6, 0.6, 0.6, 0.6],
+                    filename:     `Nota_N_Dia_del_Nino_${nombre.replace(/\s+/g, '_')}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, letterRendering: true, useCORS: true, logging: false },
+                    jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(elemento).save();
+            }
+
+            // ---- EVENTOS ----
+            inputNombre.addEventListener('input', actualizarPreview);
+            actualizarBtn.addEventListener('click', actualizarPreview);
+            generarBtn.addEventListener('click', generarPDF);
+
+            // ---- INICIALIZAR ----
+            actualizarPreview();
+        })();
+    </script>
+</body>
+</html>
